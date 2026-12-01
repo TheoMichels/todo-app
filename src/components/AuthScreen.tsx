@@ -12,14 +12,18 @@ import {
   useWindowDimensions,
 } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
-import { colors, gradient, radius, shadows, spacing } from "../theme/colors";
+import { createThemedStyles, radius, shadows, spacing } from "../theme/colors";
+import { useTheme } from "../theme/ThemeProvider";
 import { cursorPointer } from "../theme/webCursor";
 import { Logo } from "./Logo";
+import { ThemeToggle } from "./ThemeToggle";
 import { useAuth } from "../hooks/useAuth";
 import { isSupabaseConfigured } from "../config/supabase";
 import { credentialsSchema } from "../types/schemas";
 
 export function AuthScreen(): React.JSX.Element {
+  const { mode: themeMode, colors, gradient } = useTheme();
+  const styles = themedStyles[themeMode];
   const { width } = useWindowDimensions();
   const isMobile = width < 768;
 
@@ -131,6 +135,9 @@ export function AuthScreen(): React.JSX.Element {
           showsVerticalScrollIndicator={false}
         >
           <View style={[styles.card, isMobile && styles.cardMobile]}>
+            <View style={styles.themeControl}>
+              <ThemeToggle />
+            </View>
             {/* Header Todo : Logo, Titre & Sous-titre */}
             <View style={styles.brandHeader}>
               <View style={styles.logoBadge}>
@@ -312,7 +319,7 @@ export function AuthScreen(): React.JSX.Element {
                 disabled={isBusy}
               >
                 {isBusy ? (
-                  <ActivityIndicator size="small" color="#FFFFFF" />
+                  <ActivityIndicator size="small" color={colors.textOnBrand} />
                 ) : (
                   <Text style={styles.submitButtonText}>
                     {mode === "signIn" ? "Se connecter" : "Créer mon compte"}
@@ -334,7 +341,7 @@ export function AuthScreen(): React.JSX.Element {
   );
 }
 
-const styles = StyleSheet.create({
+const themedStyles = createThemedStyles((colors) => StyleSheet.create({
   gradientContainer: {
     flex: 1,
   },
@@ -350,7 +357,7 @@ const styles = StyleSheet.create({
   card: {
     width: "100%",
     maxWidth: 440,
-    backgroundColor: "rgba(255, 255, 255, 0.95)",
+    backgroundColor: colors.raisedPanel,
     borderRadius: radius.xl,
     borderWidth: 1,
     borderColor: colors.borderStrong,
@@ -361,6 +368,12 @@ const styles = StyleSheet.create({
   cardMobile: {
     padding: spacing.lg,
     borderRadius: radius.lg,
+  },
+  themeControl: {
+    position: "absolute",
+    top: spacing.md,
+    right: spacing.md,
+    zIndex: 1,
   },
   brandHeader: {
     alignItems: "center",
@@ -396,7 +409,7 @@ const styles = StyleSheet.create({
   unconfiguredBox: {
     backgroundColor: colors.warningSoft,
     borderWidth: 1,
-    borderColor: "rgba(217, 119, 6, 0.35)",
+    borderColor: colors.warningBorder,
     borderRadius: radius.md,
     padding: spacing.md,
     gap: spacing.xs + 2,
@@ -416,18 +429,18 @@ const styles = StyleSheet.create({
   },
   unconfiguredMessage: {
     fontSize: 12,
-    color: "#78350F",
+    color: colors.warningText,
     lineHeight: 17,
   },
   codeText: {
     fontWeight: "700",
     fontFamily: Platform.OS === "ios" ? "Courier" : "monospace",
-    color: "#92400E",
+    color: colors.warningDetail,
   },
   errorBanner: {
     backgroundColor: colors.dangerSoft,
     borderWidth: 1,
-    borderColor: "rgba(192, 57, 43, 0.25)",
+    borderColor: colors.dangerBorder,
     borderRadius: radius.md,
     padding: spacing.md - 2,
   },
@@ -440,7 +453,7 @@ const styles = StyleSheet.create({
   successBanner: {
     backgroundColor: colors.positiveSoft,
     borderWidth: 1,
-    borderColor: "rgba(31, 122, 92, 0.25)",
+    borderColor: colors.positiveBorder,
     borderRadius: radius.md,
     padding: spacing.md - 2,
   },
@@ -452,7 +465,7 @@ const styles = StyleSheet.create({
   },
   tabContainer: {
     flexDirection: "row",
-    backgroundColor: "rgba(7, 41, 57, 0.06)",
+    backgroundColor: colors.tabsBackground,
     padding: 4,
     borderRadius: radius.md,
     gap: 4,
@@ -465,7 +478,7 @@ const styles = StyleSheet.create({
     borderRadius: radius.sm,
   },
   tabButtonActive: {
-    backgroundColor: "#FFFFFF",
+    backgroundColor: colors.surfaceActive,
     ...shadows.sm,
   },
   tabButtonText: {
@@ -499,7 +512,7 @@ const styles = StyleSheet.create({
     color: colors.textPrimary,
   },
   submitButton: {
-    backgroundColor: colors.primary,
+    backgroundColor: colors.action,
     paddingVertical: spacing.md,
     borderRadius: radius.md,
     alignItems: "center",
@@ -508,7 +521,7 @@ const styles = StyleSheet.create({
     ...shadows.sm,
   },
   submitButtonText: {
-    color: "#FFFFFF",
+    color: colors.textOnBrand,
     fontSize: 14,
     fontWeight: "700",
   },
@@ -524,4 +537,4 @@ const styles = StyleSheet.create({
     color: colors.textMuted,
     fontWeight: "500",
   },
-});
+}));

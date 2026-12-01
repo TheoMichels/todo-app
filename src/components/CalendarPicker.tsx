@@ -1,6 +1,7 @@
 import { useState, useMemo } from "react";
 import { View, Text, Pressable, StyleSheet } from "react-native";
-import { colors } from "../theme/colors";
+import { createThemedStyles } from "../theme/colors";
+import { useTheme } from "../theme/ThemeProvider";
 import { cursorPointer } from "../theme/webCursor";
 
 type Props = {
@@ -15,6 +16,8 @@ const MONTHS = [
 const DAYS = ["Lu", "Ma", "Me", "Je", "Ve", "Sa", "Di"];
 
 export function CalendarPicker({ value, onChange }: Props) {
+  const { mode } = useTheme();
+  const styles = themedStyles[mode];
   const [currentDate, setCurrentDate] = useState(() => {
     if (value) {
       const [y, m] = value.split("-").map(Number);
@@ -115,7 +118,7 @@ export function CalendarPicker({ value, onChange }: Props) {
   );
 }
 
-const styles = StyleSheet.create({
+const themedStyles = createThemedStyles((colors) => StyleSheet.create({
   container: {
     backgroundColor: colors.surface,
     borderRadius: 12,
@@ -181,10 +184,10 @@ const styles = StyleSheet.create({
     color: colors.accent,
   },
   daySelected: {
-    backgroundColor: colors.accent,
+    backgroundColor: colors.action,
   },
   dayTextSelected: {
     color: colors.textOnBrand,
     fontWeight: "bold",
   },
-});
+}));

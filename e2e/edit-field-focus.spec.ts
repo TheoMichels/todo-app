@@ -17,6 +17,7 @@ async function expectFocusGutter(input: import('@playwright/test').Locator, padd
 
 test('les champs d’édition gardent une marge visible dans leurs listes défilantes', async ({ page }) => {
   await page.goto('/');
+  await page.getByTestId('section-général').click();
 
   const taskInput = page.locator('[data-testid="new-task-input"]');
   await taskInput.fill('Tâche de test');

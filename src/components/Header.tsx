@@ -6,21 +6,24 @@ import {
   View,
   useWindowDimensions,
 } from "react-native";
-import { colors, radius, spacing } from "../theme/colors";
+import { createThemedStyles, radius, spacing } from "../theme/colors";
+import { useTheme } from "../theme/ThemeProvider";
 import { cursorPointer } from "../theme/webCursor";
 import { Logo } from "./Logo";
 import { isLocalMode } from "../config/storageMode";
 import { useAuth } from "../hooks/useAuth";
 import { AuthModal } from "./AuthModal";
+import { ThemeToggle } from "./ThemeToggle";
 
 export interface HeaderProps {
   onToggleSidebar?: () => void;
 }
 
 export function Header({ onToggleSidebar }: HeaderProps) {
+  const { mode } = useTheme();
+  const styles = themedStyles[mode];
   const { width } = useWindowDimensions();
-  const isMobile = width < 768;
-  const isNarrow = width < 420;
+  const isNarrow = width < 600;
 
   const { user, isAuthenticated, signOut } = useAuth();
   const [authModalVisible, setAuthModalVisible] = useState(false);
@@ -49,14 +52,15 @@ export function Header({ onToggleSidebar }: HeaderProps) {
           </Pressable>
         )}
 
-        <View style={styles.brand}>
-          <Logo size={48} />
+        <View style={[styles.brand, isNarrow && styles.brandNarrow]}>
+          <Logo size={isNarrow ? 32 : 48} />
           <Text style={styles.brandTitle} numberOfLines={1}>
             Todo
           </Text>
         </View>
 
         <View style={styles.actionsRow}>
+          <ThemeToggle />
           {isLocalMode ? (
             <View style={[styles.localBadge, isNarrow && styles.localBadgeNarrow]}>
               <Text
@@ -108,7 +112,7 @@ export function Header({ onToggleSidebar }: HeaderProps) {
   );
 }
 
-const styles = StyleSheet.create({
+const themedStyles = createThemedStyles((colors) => StyleSheet.create({
   topBar: {
     height: 48,
     flexDirection: "row",
@@ -148,19 +152,25 @@ const styles = StyleSheet.create({
     color: colors.textPrimary,
     letterSpacing: 0.1,
   },
+  brandNarrow: {
+    position: "relative",
+    marginLeft: spacing.xs,
+    gap: spacing.xs,
+  },
   actionsRow: {
     marginLeft: "auto",
     flexDirection: "row",
     alignItems: "center",
+    gap: spacing.sm,
     zIndex: 2,
   },
   localBadge: {
     paddingHorizontal: 10,
     paddingVertical: 5,
     borderRadius: radius.sm,
-    backgroundColor: "rgba(255, 255, 255, 0.45)",
+    backgroundColor: colors.panelSubtle,
     borderWidth: 1,
-    borderColor: "rgba(255, 255, 255, 0.60)",
+    borderColor: colors.badgeBorder,
     flexShrink: 0,
     alignItems: "center",
     justifyContent: "center",
@@ -202,6 +212,7 @@ const styles = StyleSheet.create({
     fontSize: 13,
   },
   cloudAccountText: {
+    maxWidth: 96,
     fontSize: 12,
     fontWeight: "600",
     color: colors.primary,
@@ -223,4 +234,4 @@ const styles = StyleSheet.create({
     fontWeight: "600",
     color: colors.danger,
   },
-});
+}));

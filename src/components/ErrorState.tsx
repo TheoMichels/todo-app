@@ -1,5 +1,6 @@
 import { Pressable, StyleSheet, Text, View } from "react-native";
-import { colors } from "../theme/colors";
+import { createThemedStyles } from "../theme/colors";
+import { useTheme } from "../theme/ThemeProvider";
 import { cursorPointer } from "../theme/webCursor";
 
 type Props = {
@@ -8,6 +9,8 @@ type Props = {
 };
 
 export function ErrorState({ message, onRetry }: Props) {
+  const { mode } = useTheme();
+  const styles = themedStyles[mode];
   return (
     <View style={styles.container}>
       <Text style={styles.message}>{message}</Text>
@@ -18,7 +21,7 @@ export function ErrorState({ message, onRetry }: Props) {
   );
 }
 
-const styles = StyleSheet.create({
+const themedStyles = createThemedStyles((colors) => StyleSheet.create({
   container: {
     alignItems: "center",
     marginTop: 40,
@@ -31,13 +34,13 @@ const styles = StyleSheet.create({
     maxWidth: 320,
   },
   retryButton: {
-    backgroundColor: colors.accent,
+    backgroundColor: colors.action,
     borderRadius: 8,
     paddingHorizontal: 16,
     paddingVertical: 10,
   },
   retryText: {
-    color: colors.textPrimary,
+    color: colors.textOnBrand,
     fontWeight: "600",
   },
-});
+}));

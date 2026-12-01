@@ -9,7 +9,8 @@ import {
   View,
 } from "react-native";
 import { TrackingPoint } from "../types/trackingPoint";
-import { colors } from "../theme/colors";
+import { createThemedStyles } from "../theme/colors";
+import { useTheme } from "../theme/ThemeProvider";
 
 import { CalendarPicker } from "./CalendarPicker";
 
@@ -22,6 +23,8 @@ type Props = {
 };
 
 export function TrackingDetailPanel({ point, onChange, onClose }: Props) {
+  const { mode } = useTheme();
+  const styles = themedStyles[mode];
   const [title, setTitle] = useState(point.title);
   const [status, setStatus] = useState(point.status);
   const [nextStep, setNextStep] = useState(point.nextStep);
@@ -108,7 +111,7 @@ export function TrackingDetailPanel({ point, onChange, onClose }: Props) {
   );
 }
 
-const styles = StyleSheet.create({
+const themedStyles = createThemedStyles((colors) => StyleSheet.create({
   fieldsScroll: {
     marginHorizontal: -24,
   },
@@ -122,7 +125,7 @@ const styles = StyleSheet.create({
     padding: 24,
     borderWidth: 1,
     borderColor: colors.borderStrong,
-    boxShadow: "0px 16px 32px rgba(147, 165, 206, 0.2)",
+    boxShadow: colors.panelShadow,
     elevation: 16,
     ...({ backdropFilter: "blur(32px)" } as any),
   },
@@ -191,4 +194,4 @@ const styles = StyleSheet.create({
   dateButtonTextEmpty: {
     color: colors.textMuted,
   },
-});
+}));

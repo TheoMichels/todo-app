@@ -1,6 +1,7 @@
 import { createElement, ReactNode, useState } from "react";
 import { Platform, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
-import { colors } from "../theme/colors";
+import { createThemedStyles } from "../theme/colors";
+import { useTheme } from "../theme/ThemeProvider";
 import { cursorPointer } from "../theme/webCursor";
 import { CalendarPicker } from "./CalendarPicker";
 
@@ -15,6 +16,8 @@ type Props = {
 };
 
 export function NewTrackingPointForm({ onSave, sectionPicker }: Props) {
+  const { mode, colors } = useTheme();
+  const styles = themedStyles[mode];
   const [isOpen, setIsOpen] = useState(false);
   const [title, setTitle] = useState("");
   const [status, setStatus] = useState("");
@@ -122,10 +125,10 @@ export function NewTrackingPointForm({ onSave, sectionPicker }: Props) {
   );
 }
 
-const styles = StyleSheet.create({
+const themedStyles = createThemedStyles((colors) => StyleSheet.create({
   trigger: {
     borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.4)",
+    borderColor: colors.fieldBorder,
     borderStyle: "dashed",
     borderRadius: 12,
     paddingVertical: 12,
@@ -155,7 +158,7 @@ const styles = StyleSheet.create({
     fontSize: 14,
     color: colors.textPrimary,
     borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.4)",
+    borderColor: colors.fieldBorder,
     backgroundColor: colors.overlayPanel,
     borderRadius: 10,
     paddingHorizontal: 12,
@@ -206,7 +209,7 @@ const styles = StyleSheet.create({
     fontWeight: "500",
   },
   saveButton: {
-    backgroundColor: colors.accent,
+    backgroundColor: colors.action,
     borderRadius: 8,
     paddingHorizontal: 16,
     paddingVertical: 10,
@@ -215,4 +218,4 @@ const styles = StyleSheet.create({
     color: colors.textOnBrand,
     fontWeight: "600",
   },
-});
+}));

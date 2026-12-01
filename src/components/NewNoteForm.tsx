@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Pressable, StyleSheet, Text, TextInput, useWindowDimensions, View } from "react-native";
-import { colors } from "../theme/colors";
+import { createThemedStyles } from "../theme/colors";
+import { useTheme } from "../theme/ThemeProvider";
 import { cursorPointer } from "../theme/webCursor";
 
 type Props = {
@@ -8,6 +9,8 @@ type Props = {
 };
 
 export function NewNoteForm({ onSave }: Props) {
+  const { mode, colors } = useTheme();
+  const styles = themedStyles[mode];
   const { width } = useWindowDimensions();
   const isMobile = width < 768;
   const [isAdding, setIsAdding] = useState(false);
@@ -69,11 +72,11 @@ export function NewNoteForm({ onSave }: Props) {
   );
 }
 
-const styles = StyleSheet.create({
+const themedStyles = createThemedStyles((colors) => StyleSheet.create({
   trigger: {
     width: 240,
     borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.4)",
+    borderColor: colors.fieldBorder,
     borderStyle: "dashed",
     borderRadius: 16,
     paddingVertical: 16,
@@ -104,7 +107,7 @@ const styles = StyleSheet.create({
     fontWeight: "500",
     color: colors.textPrimary,
     borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.4)",
+    borderColor: colors.fieldBorder,
     backgroundColor: colors.overlayPanel,
     borderRadius: 10,
     paddingHorizontal: 12,
@@ -115,7 +118,7 @@ const styles = StyleSheet.create({
     fontSize: 14,
     color: colors.textPrimary,
     borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.4)",
+    borderColor: colors.fieldBorder,
     backgroundColor: colors.overlayPanel,
     borderRadius: 10,
     paddingHorizontal: 12,
@@ -136,7 +139,7 @@ const styles = StyleSheet.create({
     fontWeight: "500",
   },
   saveButton: {
-    backgroundColor: colors.accent,
+    backgroundColor: colors.action,
     borderRadius: 12,
     paddingHorizontal: 20,
     paddingVertical: 10,
@@ -146,4 +149,4 @@ const styles = StyleSheet.create({
     fontWeight: "600",
     fontSize: 14,
   },
-});
+}));

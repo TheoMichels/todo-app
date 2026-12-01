@@ -8,7 +8,8 @@ import {
   View,
 } from "react-native";
 import { Priority } from "../types/todo";
-import { colors, spacing } from "../theme/colors";
+import { createThemedStyles, spacing } from "../theme/colors";
+import { useTheme } from "../theme/ThemeProvider";
 import { cursorPointer } from "../theme/webCursor";
 
 type Props = {
@@ -20,6 +21,8 @@ type Props = {
 };
 
 export function NewTaskForm({ onAdd, sectionPicker }: Props) {
+  const { mode, colors } = useTheme();
+  const styles = themedStyles[mode];
   const [title, setTitle] = useState("");
   const [urgent, setUrgent] = useState(false);
 
@@ -115,7 +118,7 @@ export function NewTaskForm({ onAdd, sectionPicker }: Props) {
   return <View style={styles.container}>{formContent}</View>;
 }
 
-const styles = StyleSheet.create({
+const themedStyles = createThemedStyles((colors) => StyleSheet.create({
   container: {
     display: "flex",
     flexDirection: "column",
@@ -131,7 +134,7 @@ const styles = StyleSheet.create({
   input: {
     width: "100%",
     borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.4)",
+    borderColor: colors.fieldBorder,
     backgroundColor: colors.surface,
     borderRadius: 10,
     paddingHorizontal: 12,
@@ -147,7 +150,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     gap: 6,
     borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.4)",
+    borderColor: colors.fieldBorder,
     backgroundColor: colors.surface,
     borderRadius: 10,
     paddingHorizontal: 12,
@@ -167,8 +170,8 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   checkboxChecked: {
-    backgroundColor: colors.urgent,
-    borderColor: colors.urgent,
+    backgroundColor: colors.dangerAction,
+    borderColor: colors.dangerAction,
   },
   checkmark: {
     color: colors.textPrimary,
@@ -186,7 +189,7 @@ const styles = StyleSheet.create({
   },
   addButton: {
     flex: 1,
-    backgroundColor: colors.accent,
+    backgroundColor: colors.action,
     borderRadius: 12,
     paddingHorizontal: 20,
     paddingVertical: 12,
@@ -198,4 +201,4 @@ const styles = StyleSheet.create({
     fontWeight: "600",
     fontSize: 15,
   },
-});
+}));
