@@ -1,7 +1,8 @@
 import { Pressable, StyleSheet, Text, View, Animated, LayoutAnimation, Platform, UIManager } from "react-native";
 import { useEffect, useRef, useState } from "react";
 import { Todo } from "../types/todo";
-import { colors, shadows } from "../theme/colors";
+import { createThemedStyles, shadows } from "../theme/colors";
+import { useTheme } from "../theme/ThemeProvider";
 import { cursorPointer } from "../theme/webCursor";
 
 if (
@@ -34,6 +35,8 @@ export function TodoItem({
   drag,
   isActive,
 }: Props) {
+  const { mode } = useTheme();
+  const styles = themedStyles[mode];
   const [isChecked, setIsChecked] = useState(todo.done);
   const [isAnimating, setIsAnimating] = useState(false);
 
@@ -117,12 +120,12 @@ export function TodoItem({
             <View style={styles.badgeGroup}>
               {sectionName && (
                 <View testID="section-badge" style={[styles.badge, { backgroundColor: sectionColor }]}>
-                  <Text style={styles.badgeText}>{sectionName}</Text>
+                  <Text style={[styles.badgeText, sectionColor && styles.sectionBadgeText]}>{sectionName}</Text>
                 </View>
               )}
               {todo.priority === "urgent" && (
                 <View style={[styles.badge, styles.badgeUrgent]}>
-                  <Text style={styles.badgeText}>Urgent</Text>
+                  <Text style={[styles.badgeText, styles.urgentBadgeText]}>Urgent</Text>
                 </View>
               )}
             </View>
@@ -151,7 +154,7 @@ export function TodoItem({
   );
 }
 
-const styles = StyleSheet.create({
+const themedStyles = createThemedStyles((colors) => StyleSheet.create({
   row: {
     paddingVertical: 12,
     paddingHorizontal: 16,
@@ -159,7 +162,7 @@ const styles = StyleSheet.create({
     borderRadius: 16,
     backgroundColor: colors.surface,
     borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.4)",
+    borderColor: colors.fieldBorder,
     ...shadows.sm,
   },
   rowActive: {
@@ -193,11 +196,11 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   checkboxDone: {
-    backgroundColor: colors.accent,
-    borderColor: colors.accent,
+    backgroundColor: colors.action,
+    borderColor: colors.action,
   },
   checkmark: {
-    color: colors.textPrimary,
+    color: colors.textOnBrand,
     fontSize: 12,
     fontWeight: "bold",
   },
@@ -228,13 +231,19 @@ const styles = StyleSheet.create({
     borderColor: colors.border,
   },
   badgeUrgent: {
-    backgroundColor: colors.urgent,
-    borderColor: colors.urgent,
+    backgroundColor: colors.dangerAction,
+    borderColor: colors.dangerAction,
   },
   badgeText: {
     fontSize: 12,
     fontWeight: "600",
     color: colors.textPrimary,
+  },
+  sectionBadgeText: {
+    color: colors.sectionBadgeText,
+  },
+  urgentBadgeText: {
+    color: colors.textOnBrand,
   },
   restore: {
     fontSize: 18,
@@ -246,4 +255,4 @@ const styles = StyleSheet.create({
     color: colors.textMuted,
     paddingHorizontal: 8,
   },
-});
+}));

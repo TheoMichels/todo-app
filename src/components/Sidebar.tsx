@@ -8,7 +8,8 @@ import {
   View,
 } from "react-native";
 import { ALL_SECTION_ID, NOTES_SECTION_ID, Section, TRASH_SECTION_ID } from "../types/section";
-import { colors, shadows } from "../theme/colors";
+import { createThemedStyles, shadows } from "../theme/colors";
+import { useTheme } from "../theme/ThemeProvider";
 import { cursorPointer } from "../theme/webCursor";
 
 type Props = {
@@ -24,6 +25,8 @@ type Props = {
 };
 
 export function Sidebar({ sections, todoCounts = {}, selectedId, onSelect, onAdd, onRename, onRemove, isMobile, onClose }: Props) {
+  const { mode, colors } = useTheme();
+  const styles = themedStyles[mode];
   const [isAdding, setIsAdding] = useState(false);
   const [draft, setDraft] = useState("");
   const [editingId, setEditingId] = useState<string | null>(null);
@@ -49,7 +52,7 @@ export function Sidebar({ sections, todoCounts = {}, selectedId, onSelect, onAdd
   };
 
   return (
-    <View style={[styles.sidebar, isMobile && styles.sidebarMobile]}>
+    <View style={[styles.sidebar, isMobile && styles.sidebarMobile]} testID="section-sidebar">
       <View style={styles.headerRow}>
         <Text style={styles.brand}>Mes tâches</Text>
         {isMobile && onClose && (
@@ -223,7 +226,7 @@ export function Sidebar({ sections, todoCounts = {}, selectedId, onSelect, onAdd
   );
 }
 
-const styles = StyleSheet.create({
+const themedStyles = createThemedStyles((colors) => StyleSheet.create({
   sidebar: {
     flex: 1,
     width: 200,
@@ -240,9 +243,9 @@ const styles = StyleSheet.create({
   sidebarMobile: {
     width: "100%",
     marginRight: 0,
-    backgroundColor: colors.overlayPanel || colors.sidebar,
-    borderColor: colors.borderStrong || colors.border,
-    boxShadow: "0px 16px 32px rgba(147, 165, 206, 0.2)",
+    backgroundColor: colors.overlayPanel,
+    borderColor: colors.borderStrong,
+    boxShadow: colors.panelShadow,
     elevation: 16,
     ...({ backdropFilter: "blur(32px)" } as any),
   },
@@ -284,7 +287,7 @@ const styles = StyleSheet.create({
     marginBottom: 4,
   },
   itemSelected: {
-    backgroundColor: colors.accent,
+    backgroundColor: colors.action,
     ...shadows.sm,
   },
   itemPressable: {
@@ -310,7 +313,7 @@ const styles = StyleSheet.create({
     marginLeft: 8,
   },
   badgeSelected: {
-    backgroundColor: 'rgba(255,255,255,0.2)',
+    backgroundColor: colors.selectedBadge,
   },
   badgeText: {
     fontSize: 12,
@@ -377,7 +380,7 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   deleteIcon: {
-    color: "#ffffff",
+    color: colors.textOnBrand,
     fontSize: 14,
   },
   actionButtons: {
@@ -389,10 +392,10 @@ const styles = StyleSheet.create({
     borderColor: colors.border,
   },
   manageButtonActive: {
-    backgroundColor: colors.accent,
-    borderColor: colors.accent,
+    backgroundColor: colors.action,
+    borderColor: colors.action,
   },
   manageButtonTextActive: {
     color: colors.textOnBrand,
   }
-});
+}));

@@ -1,6 +1,7 @@
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { TrackingPoint } from "../types/trackingPoint";
-import { colors, shadows } from "../theme/colors";
+import { createThemedStyles, shadows } from "../theme/colors";
+import { useTheme } from "../theme/ThemeProvider";
 import { cursorPointer } from "../theme/webCursor";
 
 type Props = {
@@ -14,6 +15,8 @@ type Props = {
 };
 
 export function TrackingPointCard({ point, onOpen, onRemove, drag, isActive, sectionName, sectionColor }: Props) {
+  const { mode } = useTheme();
+  const styles = themedStyles[mode];
   const today = new Date();
   const localToday = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}-${String(today.getDate()).padStart(2, "0")}`;
   const isOverdue = !!point.dueDate && point.dueDate < localToday;
@@ -41,7 +44,11 @@ export function TrackingPointCard({ point, onOpen, onRemove, drag, isActive, sec
           )}
         </View>
 
-        {!!sectionName && <View testID="section-badge" style={[styles.sectionBadge, { backgroundColor: sectionColor }]}><Text style={styles.badgeText}>{sectionName}</Text></View>}
+        {!!sectionName && (
+          <View testID="section-badge" style={[styles.sectionBadge, { backgroundColor: sectionColor }]}>
+            <Text style={[styles.badgeText, sectionColor && styles.sectionBadgeText]}>{sectionName}</Text>
+          </View>
+        )}
         {!!point.status && (
           <Text style={styles.line} numberOfLines={2}>
             <Text style={styles.lineLabel}>Statut actuel : </Text>
@@ -68,7 +75,7 @@ export function TrackingPointCard({ point, onOpen, onRemove, drag, isActive, sec
   );
 }
 
-const styles = StyleSheet.create({
+const themedStyles = createThemedStyles((colors) => StyleSheet.create({
   sectionBadge: { alignSelf: "flex-start", paddingHorizontal: 10, paddingVertical: 4, borderRadius: 8, marginTop: 4 },
   card: {
     flexDirection: "row",
@@ -79,7 +86,7 @@ const styles = StyleSheet.create({
     marginBottom: 8,
     gap: 12,
     borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.4)",
+    borderColor: colors.fieldBorder,
     ...shadows.sm,
   },
   cardActive: {
@@ -130,6 +137,9 @@ const styles = StyleSheet.create({
     fontWeight: "600",
     color: colors.textPrimary,
   },
+  sectionBadgeText: {
+    color: colors.sectionBadgeText,
+  },
   line: {
     fontSize: 15,
     color: colors.textSecondary,
@@ -145,4 +155,4 @@ const styles = StyleSheet.create({
     color: colors.textMuted,
     paddingHorizontal: 4,
   },
-});
+}));

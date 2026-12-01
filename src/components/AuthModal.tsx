@@ -16,7 +16,8 @@ import { useAuth } from "../hooks/useAuth";
 import { pullFromCloud, pushToCloud } from "../services/syncService";
 import { isSupabaseConfigured } from "../config/supabase";
 import { credentialsSchema } from "../types/schemas";
-import { colors, radius, shadows, spacing } from "../theme/colors";
+import { createThemedStyles, radius, shadows, spacing } from "../theme/colors";
+import { useTheme } from "../theme/ThemeProvider";
 import { cursorPointer } from "../theme/webCursor";
 
 export interface AuthModalProps {
@@ -26,6 +27,8 @@ export interface AuthModalProps {
 }
 
 export function AuthModal({ visible, onClose, onAuthSuccess }: AuthModalProps) {
+  const { mode: themeMode, colors } = useTheme();
+  const styles = themedStyles[themeMode];
   const { width } = useWindowDimensions();
   const isMobile = width < 768;
 
@@ -172,6 +175,7 @@ export function AuthModal({ visible, onClose, onAuthSuccess }: AuthModalProps) {
       >
         <Pressable style={styles.backdropPressable} onPress={handleClose}>
           <Pressable
+            testID="auth-modal-card"
             style={[styles.modalCard, isMobile && styles.modalCardMobile]}
             onPress={(e) => e.stopPropagation()}
           >
@@ -258,7 +262,7 @@ export function AuthModal({ visible, onClose, onAuthSuccess }: AuthModalProps) {
                         accessibilityLabel="Sauvegarder sur le Cloud"
                       >
                         {isSyncing ? (
-                          <ActivityIndicator size="small" color="#FFFFFF" />
+                          <ActivityIndicator size="small" color={colors.textOnBrand} />
                         ) : (
                           <Text style={styles.syncBtnPrimaryText}>
                             ⬆️ Sauvegarder (Push)
@@ -439,7 +443,7 @@ export function AuthModal({ visible, onClose, onAuthSuccess }: AuthModalProps) {
                     accessibilityLabel={mode === "signIn" ? "Se connecter" : "Créer mon compte"}
                   >
                     {isSubmitting || isAuthLoading ? (
-                      <ActivityIndicator size="small" color="#FFFFFF" />
+                      <ActivityIndicator size="small" color={colors.textOnBrand} />
                     ) : (
                       <Text style={styles.submitBtnText}>
                         {mode === "signIn" ? "Se connecter" : "Créer mon compte"}
@@ -456,7 +460,7 @@ export function AuthModal({ visible, onClose, onAuthSuccess }: AuthModalProps) {
   );
 }
 
-const styles = StyleSheet.create({
+const themedStyles = createThemedStyles((colors) => StyleSheet.create({
   backdrop: {
     flex: 1,
     backgroundColor: colors.backdrop,
@@ -473,7 +477,7 @@ const styles = StyleSheet.create({
   modalCard: {
     width: "100%",
     maxWidth: 480,
-    backgroundColor: "#FFFFFF",
+    backgroundColor: colors.surfaceActive,
     borderRadius: radius.xl,
     borderWidth: 1,
     borderColor: colors.border,
@@ -536,7 +540,7 @@ const styles = StyleSheet.create({
   unconfiguredBanner: {
     backgroundColor: colors.warningSoft,
     borderWidth: 1,
-    borderColor: "rgba(217, 119, 6, 0.3)",
+    borderColor: colors.warningBorder,
     borderRadius: radius.md,
     padding: spacing.sm + 4,
     gap: 4,
@@ -548,13 +552,13 @@ const styles = StyleSheet.create({
   },
   unconfiguredText: {
     fontSize: 11,
-    color: "#78350F",
+    color: colors.warningText,
     lineHeight: 16,
   },
   errorBanner: {
     backgroundColor: colors.dangerSoft,
     borderWidth: 1,
-    borderColor: "rgba(220, 38, 38, 0.25)",
+    borderColor: colors.dangerBorder,
     borderRadius: radius.md,
     padding: spacing.sm + 2,
   },
@@ -566,7 +570,7 @@ const styles = StyleSheet.create({
   successBanner: {
     backgroundColor: colors.positiveSoft,
     borderWidth: 1,
-    borderColor: "rgba(5, 150, 105, 0.25)",
+    borderColor: colors.positiveBorder,
     borderRadius: radius.md,
     padding: spacing.sm + 2,
   },
@@ -593,7 +597,7 @@ const styles = StyleSheet.create({
     borderRadius: radius.sm,
   },
   modeTabActive: {
-    backgroundColor: "#FFFFFF",
+    backgroundColor: colors.surfaceActive,
     ...shadows.sm,
   },
   modeTabText: {
@@ -624,7 +628,7 @@ const styles = StyleSheet.create({
     color: colors.textPrimary,
   },
   submitBtn: {
-    backgroundColor: colors.primary,
+    backgroundColor: colors.action,
     paddingVertical: 13,
     borderRadius: radius.md,
     alignItems: "center",
@@ -633,7 +637,7 @@ const styles = StyleSheet.create({
     ...shadows.sm,
   },
   submitBtnText: {
-    color: "#FFFFFF",
+    color: colors.textOnBrand,
     fontSize: 14,
     fontWeight: "700",
   },
@@ -700,11 +704,11 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   syncBtnPrimary: {
-    backgroundColor: colors.primary,
+    backgroundColor: colors.action,
     ...shadows.sm,
   },
   syncBtnPrimaryText: {
-    color: "#FFFFFF",
+    color: colors.textOnBrand,
     fontSize: 12,
     fontWeight: "700",
   },
@@ -748,4 +752,4 @@ const styles = StyleSheet.create({
     fontSize: 12,
     fontWeight: "700",
   },
-});
+}));

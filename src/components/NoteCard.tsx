@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { Pressable, StyleSheet, Text, TextInput, useWindowDimensions, View } from "react-native";
 import { Note } from "../types/note";
-import { colors, shadows } from "../theme/colors";
+import { createThemedStyles, shadows } from "../theme/colors";
+import { useTheme } from "../theme/ThemeProvider";
 import { cursorPointer } from "../theme/webCursor";
 
 type Props = {
@@ -11,6 +12,8 @@ type Props = {
 };
 
 export function NoteCard({ note, onUpdate, onRemove }: Props) {
+  const { mode, colors } = useTheme();
+  const styles = themedStyles[mode];
   const { width } = useWindowDimensions();
   const isMobile = width < 768;
   const [isEditing, setIsEditing] = useState(false);
@@ -83,14 +86,14 @@ export function NoteCard({ note, onUpdate, onRemove }: Props) {
   );
 }
 
-const styles = StyleSheet.create({
+const themedStyles = createThemedStyles((colors) => StyleSheet.create({
   card: {
     width: 240,
     backgroundColor: colors.surface,
     borderRadius: 16,
     padding: 16,
     borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.4)",
+    borderColor: colors.fieldBorder,
     ...shadows.sm,
   },
   cardMobile: {
@@ -162,7 +165,7 @@ const styles = StyleSheet.create({
     fontWeight: "500",
   },
   saveButton: {
-    backgroundColor: colors.accent,
+    backgroundColor: colors.action,
     borderRadius: 12,
     paddingHorizontal: 20,
     paddingVertical: 10,
@@ -172,4 +175,4 @@ const styles = StyleSheet.create({
     fontWeight: "600",
     fontSize: 14,
   },
-});
+}));

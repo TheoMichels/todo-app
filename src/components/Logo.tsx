@@ -1,5 +1,5 @@
 import Svg, { Path, Defs, LinearGradient, Stop } from "react-native-svg";
-import { colors } from "../theme/colors";
+import { useTheme } from "../theme/ThemeProvider";
 
 type Props = {
   size?: number;
@@ -7,6 +7,7 @@ type Props = {
 
 // Reprend le "check" géométrique de la nouvelle icône, avec un dégradé pétrole vers indigo
 export function Logo({ size = 32 }: Props) {
+  const { colors } = useTheme();
   return (
     <Svg width={size} height={size} viewBox="10 20 100 85">
       <Defs>

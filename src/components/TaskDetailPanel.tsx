@@ -8,7 +8,8 @@ import {
   View,
 } from "react-native";
 import { Priority, Todo } from "../types/todo";
-import { colors } from "../theme/colors";
+import { createThemedStyles } from "../theme/colors";
+import { useTheme } from "../theme/ThemeProvider";
 
 type Props = {
   todo: Todo;
@@ -22,6 +23,8 @@ const PRIORITIES: { value: Priority; label: string }[] = [
 ];
 
 export function TaskDetailPanel({ todo, onChange, onClose }: Props) {
+  const { mode } = useTheme();
+  const styles = themedStyles[mode];
   const [title, setTitle] = useState(todo.title);
 
   useEffect(() => {
@@ -34,7 +37,7 @@ export function TaskDetailPanel({ todo, onChange, onClose }: Props) {
   };
 
   return (
-    <View style={styles.panel}>
+    <View style={styles.panel} testID="task-detail-panel">
       <View style={styles.headerRow}>
         <Text style={styles.headerLabel}>Détails de la tâche</Text>
         <Pressable onPress={onClose} hitSlop={8}>
@@ -90,7 +93,7 @@ export function TaskDetailPanel({ todo, onChange, onClose }: Props) {
   );
 }
 
-const styles = StyleSheet.create({
+const themedStyles = createThemedStyles((colors) => StyleSheet.create({
   fieldsScroll: {
     marginHorizontal: -24,
   },
@@ -104,7 +107,7 @@ const styles = StyleSheet.create({
     padding: 24,
     borderWidth: 1,
     borderColor: colors.borderStrong,
-    boxShadow: "0px 16px 32px rgba(147, 165, 206, 0.2)",
+    boxShadow: colors.panelShadow,
     elevation: 16,
     ...({ backdropFilter: "blur(32px)" } as any),
   },
@@ -158,12 +161,12 @@ const styles = StyleSheet.create({
     borderColor: colors.border,
   },
   priorityPillSelected: {
-    backgroundColor: colors.accent,
-    borderColor: colors.accent,
+    backgroundColor: colors.action,
+    borderColor: colors.action,
   },
   priorityPillUrgent: {
-    backgroundColor: colors.urgent,
-    borderColor: colors.urgent,
+    backgroundColor: colors.dangerAction,
+    borderColor: colors.dangerAction,
   },
   priorityText: {
     fontSize: 15,
@@ -177,4 +180,4 @@ const styles = StyleSheet.create({
 
 
 
-});
+}));

@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
-import { colors } from "../theme/colors";
+import { createThemedStyles } from "../theme/colors";
+import { useTheme } from "../theme/ThemeProvider";
 import { cursorPointer } from "../theme/webCursor";
 import { Section } from "../types/section";
 
@@ -12,6 +13,8 @@ type Props = {
 };
 
 export function SectionPicker({ kind, sections, value, onChange }: Props) {
+  const { mode } = useTheme();
+  const styles = themedStyles[mode];
   const [open, setOpen] = useState(false);
   const selected = sections.find((section) => section.id === value);
   return (
@@ -28,7 +31,7 @@ export function SectionPicker({ kind, sections, value, onChange }: Props) {
   );
 }
 
-const styles = StyleSheet.create({
+const themedStyles = createThemedStyles((colors) => StyleSheet.create({
   task: { flex: 1, minWidth: 0, position: "relative", zIndex: 2 },
   tracking: { marginTop: 8, position: "relative", zIndex: 2 },
   label: { fontSize: 11, fontWeight: "600", color: colors.textMuted, textTransform: "uppercase", marginBottom: 4 },
@@ -40,4 +43,4 @@ const styles = StyleSheet.create({
   option: { minHeight: 44, paddingHorizontal: 12, justifyContent: "center" },
   optionSelected: { backgroundColor: colors.primarySoft },
   optionTextSelected: { color: colors.primary, fontWeight: "700" },
-});
+}));

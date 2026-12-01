@@ -1,5 +1,6 @@
 import { Pressable, StyleSheet, Text, View } from "react-native";
-import { colors } from "../theme/colors";
+import { createThemedStyles } from "../theme/colors";
+import { useTheme } from "../theme/ThemeProvider";
 import { cursorPointer } from "../theme/webCursor";
 
 type Props = {
@@ -8,6 +9,8 @@ type Props = {
 };
 
 export function ErrorBanner({ message, onDismiss }: Props) {
+  const { mode } = useTheme();
+  const styles = themedStyles[mode];
   return (
     <View style={styles.banner}>
       <Text style={styles.text}>{message}</Text>
@@ -18,13 +21,13 @@ export function ErrorBanner({ message, onDismiss }: Props) {
   );
 }
 
-const styles = StyleSheet.create({
+const themedStyles = createThemedStyles((colors) => StyleSheet.create({
   banner: {
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
     gap: 12,
-    backgroundColor: "rgba(255,107,129,0.14)",
+    backgroundColor: colors.errorBackground,
     borderWidth: 1,
     borderColor: colors.danger,
     borderRadius: 8,
@@ -41,4 +44,4 @@ const styles = StyleSheet.create({
     color: colors.danger,
     fontWeight: "700",
   },
-});
+}));

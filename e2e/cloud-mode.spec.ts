@@ -457,3 +457,63 @@ test('AC-07 mauvais mot de passe en mode cloud conserve AuthScreen, affiche l\'e
   await expect(page.getByText('Adresse e-mail ou mot de passe incorrect.')).toBeVisible();
   await expect(page.getByTestId('input-email')).toHaveValue('test@example.com');
 });
+
+test('le thème sombre suit la connexion, le chargement cloud et la gestion du compte', async ({ page }) => {
+  await serveRemoteBuild(page, 4174);
+  let releaseSections!: () => void;
+  const delayedSections = new Promise<void>((resolve) => { releaseSections = resolve; });
+
+  await page.route('https://synthetic.supabase.invalid/**', async (route) => {
+    const { pathname } = new URL(route.request().url());
+    if (pathname.endsWith('/logout')) {
+      await route.fulfill({ status: 204 });
+      return;
+    }
+    if (pathname.endsWith('/token')) {
+      await route.fulfill({
+        json: {
+          access_token: 'synthetic-access-token',
+          refresh_token: 'synthetic-refresh-token',
+          token_type: 'bearer',
+          expires_in: 3600,
+          user: syntheticUser,
+        },
+      });
+      return;
+    }
+    if (pathname.endsWith('/sections')) await delayedSections;
+    await route.fulfill({ json: pathname.startsWith('/auth/') ? syntheticUser : [] });
+  });
+
+  await page.goto('https://todo.example');
+  const auth = page.getByTestId('auth-screen');
+  const email = auth.getByTestId('input-email');
+  await expect(email).toBeVisible();
+  const lightGradient = await auth.evaluate((el) => getComputedStyle(el).backgroundImage);
+  const lightField = await email.evaluate((el) => getComputedStyle(el).backgroundColor);
+
+  await auth.getByRole('switch', { name: 'Thème sombre' }).click();
+  await expect(auth).not.toHaveCSS('background-image', lightGradient);
+  await expect(email).not.toHaveCSS('background-color', lightField);
+  const darkGradient = await auth.evaluate((el) => getComputedStyle(el).backgroundImage);
+  await page.reload();
+  await expect(auth).toHaveCSS('background-image', darkGradient);
+  await expect(auth.getByRole('switch', { name: 'Thème sombre' })).toHaveAttribute('aria-checked', 'true');
+
+  await email.fill('test@example.com');
+  await auth.getByTestId('input-password').fill('secret123');
+  await auth.getByTestId('btn-submit').click();
+  try {
+    await expect(page.getByTestId('cloud-loading')).toHaveCSS('background-image', darkGradient);
+  } finally {
+    releaseSections();
+  }
+
+  await page.getByRole('button', { name: 'Gérer mon compte et synchronisation' }).click();
+  const account = page.getByTestId('auth-modal-card');
+  await expect(account).toBeVisible();
+  await expect(account).not.toHaveCSS('background-color', 'rgb(255, 255, 255)');
+  await page.getByRole('button', { name: 'Fermer', exact: true }).click();
+  await page.getByRole('button', { name: 'Se déconnecter', exact: true }).click();
+  await expect(auth).toHaveCSS('background-image', darkGradient);
+});

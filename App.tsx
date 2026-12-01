@@ -39,12 +39,16 @@ import { ErrorState } from "./src/components/ErrorState";
 import { ErrorBanner } from "./src/components/ErrorBanner";
 import { SectionPicker } from "./src/components/SectionPicker";
 import { Header } from "./src/components/Header";
-import { colors, gradient, sectionBadgeColorsById, shadows } from "./src/theme/colors";
+import { ThemeToggle } from "./src/components/ThemeToggle";
+import { createThemedStyles, sectionBadgeColorsById, shadows } from "./src/theme/colors";
+import { ThemeProvider, useTheme } from "./src/theme/ThemeProvider";
 import { cursorPointer } from "./src/theme/webCursor";
 import { ALL_SECTION_ID, NOTES_SECTION_ID, TRASH_SECTION_ID } from "./src/types/section";
 
 // Matches Sidebar's own width (200) + marginRight (12).
 const SIDEBAR_TOTAL_WIDTH = 212;
+const PAGE_PADDING = 12;
+const HEADER_BOTTOM = PAGE_PADDING + 48 + 16;
 
 function sessionKeyFromAccessToken(token?: string, fallback?: string): string | null {
   const payload = token?.split(".")[1];
@@ -71,6 +75,8 @@ const snapAnimationConfig = {
 };
 
 function AuthenticatedApp() {
+  const { mode, gradient } = useTheme();
+  const styles = themedStyles[mode];
   const {
     sections,
     loading: sectionsLoading,
@@ -261,6 +267,7 @@ function AuthenticatedApp() {
       start={gradient.start}
       end={gradient.end}
       style={styles.root}
+      testID="app-screen"
     >
       <SafeAreaView style={styles.flex}>
         <KeyboardAvoidingView
@@ -509,13 +516,12 @@ function AuthenticatedApp() {
           </View>
         </KeyboardAvoidingView>
       </SafeAreaView>
-      <StatusBar style="dark" />
     </LinearGradient>
     </GestureHandlerRootView>
   );
 }
 
-const styles = StyleSheet.create({
+const themedStyles = createThemedStyles((colors) => StyleSheet.create({
   root: {
     flex: 1,
   },
@@ -528,7 +534,7 @@ const styles = StyleSheet.create({
   },
   pageContent: {
     flex: 1,
-    padding: 12,
+    padding: PAGE_PADDING,
     minHeight: 0,
   },
   layout: {
@@ -546,7 +552,7 @@ const styles = StyleSheet.create({
   },
   backdrop: {
     position: "absolute",
-    top: 0,
+    top: HEADER_BOTTOM,
     left: 0,
     right: 0,
     bottom: 0,
@@ -555,7 +561,7 @@ const styles = StyleSheet.create({
   },
   panelContainer: {
     position: "absolute",
-    top: 12,
+    top: HEADER_BOTTOM,
     right: 12,
     bottom: 12,
     width: 320,
@@ -626,7 +632,7 @@ const styles = StyleSheet.create({
     borderRadius: 10,
   },
   mobileTabActive: {
-    backgroundColor: colors.accent,
+    backgroundColor: colors.action,
   },
   mobileTabText: {
     fontSize: 15,
@@ -660,18 +666,25 @@ const styles = StyleSheet.create({
     marginBottom: 16,
   },
   cloudPullRetryButton: {
-    backgroundColor: colors.accent,
+    backgroundColor: colors.action,
     borderRadius: 8,
     paddingHorizontal: 16,
     paddingVertical: 10,
   },
   cloudPullRetryText: {
-    color: colors.textPrimary,
+    color: colors.textOnBrand,
     fontWeight: "600",
   },
-});
+  cloudThemeControl: {
+    position: "absolute",
+    top: PAGE_PADDING,
+    right: PAGE_PADDING,
+  },
+}));
 
-export default function App(): React.JSX.Element {
+function AppContent(): React.JSX.Element {
+  const { mode, colors, gradient } = useTheme();
+  const styles = themedStyles[mode];
   const { isAuthenticated, isLoading, user, session } = useAuth();
   const sessionKey = sessionKeyFromAccessToken(session?.access_token, session?.refresh_token);
   const [pullAttempt, setPullAttempt] = useState(0);
@@ -716,23 +729,7 @@ export default function App(): React.JSX.Element {
     ? pullState
     : null;
   if (!isLocalMode && (isLoading || (isAuthenticated && currentPull?.status !== "ready"))) {
-    if (isAuthenticated && currentPull?.status === "error") {
-      return (
-        <View style={styles.loadingContainer} testID="cloud-pull-error">
-          <StatusBar style="dark" />
-          <Text style={styles.cloudPullErrorText}>
-            Impossible de charger les données depuis le Cloud. {currentPull.error}
-          </Text>
-          <Pressable
-            style={[styles.cloudPullRetryButton, cursorPointer]}
-            testID="cloud-pull-retry"
-            onPress={() => setPullAttempt((attempt) => attempt + 1)}
-          >
-            <Text style={styles.cloudPullRetryText}>Réessayer</Text>
-          </Pressable>
-        </View>
-      );
-    }
+    const hasPullError = isAuthenticated && currentPull?.status === "error";
     return (
       <LinearGradient
         colors={gradient.colors}
@@ -740,21 +737,52 @@ export default function App(): React.JSX.Element {
         start={gradient.start}
         end={gradient.end}
         style={styles.loadingContainer}
+        testID={hasPullError ? "cloud-pull-error" : "cloud-loading"}
       >
-        <StatusBar style="dark" />
-        <ActivityIndicator size="large" color={colors.primary} />
+        <View style={styles.cloudThemeControl}>
+          <ThemeToggle />
+        </View>
+        {hasPullError ? (
+          <>
+            <Text style={styles.cloudPullErrorText}>
+              Impossible de charger les données depuis le Cloud. {currentPull.error}
+            </Text>
+            <Pressable
+              style={[styles.cloudPullRetryButton, cursorPointer]}
+              testID="cloud-pull-retry"
+              onPress={() => setPullAttempt((attempt) => attempt + 1)}
+            >
+              <Text style={styles.cloudPullRetryText}>Réessayer</Text>
+            </Pressable>
+          </>
+        ) : (
+          <ActivityIndicator size="large" color={colors.primary} />
+        )}
       </LinearGradient>
     );
   }
 
   if (!isLocalMode && !isAuthenticated) {
-    return (
-      <>
-        <StatusBar style="dark" />
-        <AuthScreen />
-      </>
-    );
+    return <AuthScreen />;
   }
 
   return <AuthenticatedApp key={user?.id ?? "local"} />;
+}
+
+function ThemedApp(): React.JSX.Element {
+  const { mode } = useTheme();
+  return (
+    <>
+      <StatusBar style={mode === "dark" ? "light" : "dark"} />
+      <AppContent />
+    </>
+  );
+}
+
+export default function App(): React.JSX.Element {
+  return (
+    <ThemeProvider>
+      <ThemedApp />
+    </ThemeProvider>
+  );
 }
